@@ -35,7 +35,7 @@ export default function DataTable({
   };
 
   const sorted = useMemo(() => {
-    let rows = [...data];
+    const rows = [...data];
     if (sortKey) {
       rows.sort((a, b) => {
         const aVal = a[sortKey];
