@@ -10,6 +10,7 @@ import DonutChart from "@/components/charts/DonutChart";
 import NilAreaChart from "@/components/charts/NilAreaChart";
 import NilBarChart from "@/components/charts/NilBarChart";
 import LoadingChart from "@/components/ui/LoadingChart";
+import ErrorState from "@/components/ui/ErrorState";
 
 function truncateAddress(addr: unknown): string {
   const s = String(addr ?? "");
@@ -18,10 +19,10 @@ function truncateAddress(addr: unknown): string {
 }
 
 export default function Tokenomics() {
-  const { data: coinData, loading: coinLoading } = useCoinData();
-  const { data: mcapChart, loading: mcapLoading } = useMarketChart("max");
-  const { data: holderRows, loading: holderLoading } = useDuneQuery(DUNE_QUERY_IDS.holderCount);
-  const { data: concRows, loading: concLoading } = useDuneQuery(DUNE_QUERY_IDS.tokenConcentration);
+  const { data: coinData, loading: coinLoading, error: coinError, refetch: refetchCoin } = useCoinData();
+  const { data: mcapChart, loading: mcapLoading, error: mcapError, refetch: refetchMcap } = useMarketChart("max");
+  const { data: holderRows, loading: holderLoading, error: holderError, refetch: refetchHolder } = useDuneQuery(DUNE_QUERY_IDS.holderCount);
+  const { data: concRows, loading: concLoading, error: concError, refetch: refetchConc } = useDuneQuery(DUNE_QUERY_IDS.tokenConcentration);
 
   const circulating = coinData?.market_data?.circulating_supply ?? 0;
   const total = coinData?.market_data?.total_supply ?? 0;
@@ -85,6 +86,8 @@ export default function Tokenomics() {
         <Card title="Supply Breakdown">
           {coinLoading ? (
             <LoadingChart height={200} />
+          ) : coinError ? (
+            <ErrorState message={coinError} onRetry={refetchCoin} />
           ) : (
             <div className="space-y-6 py-4">
               <ProgressBar label="% Circulating" value={circulating} max={total} />
@@ -109,6 +112,8 @@ export default function Tokenomics() {
         <Card title={`Supply Distribution (${circulatingPct.toFixed(1)}% Circulating)`}>
           {coinLoading ? (
             <LoadingChart height={250} />
+          ) : coinError ? (
+            <ErrorState message={coinError} onRetry={refetchCoin} />
           ) : (
             <DonutChart data={supplyDonut} height={250} />
           )}
@@ -119,6 +124,8 @@ export default function Tokenomics() {
       <Card title="Holder Count Over Time">
         {holderLoading ? (
           <LoadingChart height={300} />
+        ) : holderError ? (
+          <ErrorState message={holderError} onRetry={refetchHolder} />
         ) : (
           <NilAreaChart
             data={holderData}
@@ -134,6 +141,8 @@ export default function Tokenomics() {
         <Card title="Token Concentration (Top Holders)">
           {concLoading ? (
             <LoadingChart height={350} />
+          ) : concError ? (
+            <ErrorState message={concError} onRetry={refetchConc} />
           ) : (
             <NilBarChart
               data={concentrationData}
@@ -148,6 +157,8 @@ export default function Tokenomics() {
         <Card title="Market Cap Over Time">
           {mcapLoading ? (
             <LoadingChart height={350} />
+          ) : mcapError ? (
+            <ErrorState message={mcapError} onRetry={refetchMcap} />
           ) : (
             <NilAreaChart
               data={mcapData}

@@ -11,15 +11,16 @@ import DonutChart from "@/components/charts/DonutChart";
 import NilBarChart from "@/components/charts/NilBarChart";
 import TimeRangeToggle from "@/components/ui/TimeRangeToggle";
 import LoadingChart from "@/components/ui/LoadingChart";
+import ErrorState from "@/components/ui/ErrorState";
 
 export default function Overview() {
   const [range, setRange] = useState<TimeRange>("30");
 
   const { data: priceData, loading: priceLoading } = usePrice();
   const { data: coinData, loading: coinLoading } = useCoinData();
-  const { data: tickers, loading: tickersLoading } = useTickers();
-  const { data: chartData, loading: chartLoading } = useMarketChart(range);
-  const { data: duneKpi, loading: duneKpiLoading } = useDuneQuery(DUNE_QUERY_IDS.kpiSummary);
+  const { data: tickers, loading: tickersLoading, error: tickersError, refetch: refetchTickers } = useTickers();
+  const { data: chartData, loading: chartLoading, error: chartError, refetch: refetchChart } = useMarketChart(range);
+  const { data: duneKpi, loading: duneKpiLoading, error: duneKpiError, refetch: refetchDuneKpi } = useDuneQuery(DUNE_QUERY_IDS.kpiSummary);
 
   // --- derived values ---
 
@@ -92,6 +93,10 @@ export default function Overview() {
         <Card title="DEX vs CEX Volume (24h)">
           {tickersLoading || duneKpiLoading ? (
             <LoadingChart height={300} />
+          ) : tickersError ? (
+            <ErrorState message={tickersError} onRetry={refetchTickers} />
+          ) : duneKpiError ? (
+            <ErrorState message={duneKpiError} onRetry={refetchDuneKpi} />
           ) : (
             <DonutChart data={volumeDonutData} height={300} />
           )}
@@ -104,6 +109,8 @@ export default function Overview() {
           </div>
           {chartLoading ? (
             <LoadingChart height={300} />
+          ) : chartError ? (
+            <ErrorState message={chartError} onRetry={refetchChart} />
           ) : (
             <PriceLineChart data={priceChartData} height={300} valuePrefix="$" />
           )}
@@ -114,6 +121,8 @@ export default function Overview() {
       <Card title="Volume by Exchange (24h)">
         {tickersLoading ? (
           <LoadingChart height={350} />
+        ) : tickersError ? (
+          <ErrorState message={tickersError} onRetry={refetchTickers} />
         ) : (
           <NilBarChart
             data={exchangeVolumeData}

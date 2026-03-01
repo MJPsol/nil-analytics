@@ -10,6 +10,7 @@ import NilAreaChart from "@/components/charts/NilAreaChart";
 import DonutChart from "@/components/charts/DonutChart";
 import DataTable from "@/components/charts/DataTable";
 import LoadingChart from "@/components/ui/LoadingChart";
+import ErrorState from "@/components/ui/ErrorState";
 
 const TARGET_COLORS: Record<string, string> = {
   USDT: COLORS.green,
@@ -34,8 +35,8 @@ function formatPct(v: unknown): string {
 }
 
 export default function CexAnalytics() {
-  const { data: tickers, loading: tickersLoading } = useTickers();
-  const { data: chartData, loading: chartLoading } = useMarketChart("30");
+  const { data: tickers, loading: tickersLoading, error: tickersError, refetch: refetchTickers } = useTickers();
+  const { data: chartData, loading: chartLoading, error: chartError, refetch: refetchChart } = useMarketChart("30");
 
   // Total CEX 24h volume
   const cexVolume = useMemo(() => {
@@ -147,6 +148,8 @@ export default function CexAnalytics() {
         <Card title="Volume by Exchange (24h)">
           {tickersLoading ? (
             <LoadingChart height={350} />
+          ) : tickersError ? (
+            <ErrorState message={tickersError} onRetry={refetchTickers} />
           ) : (
             <NilBarChart
               data={exchangeVolData}
@@ -162,6 +165,8 @@ export default function CexAnalytics() {
         <Card title="Volume by Trading Pair">
           {tickersLoading ? (
             <LoadingChart height={350} />
+          ) : tickersError ? (
+            <ErrorState message={tickersError} onRetry={refetchTickers} />
           ) : (
             <DonutChart data={pairDonutData} height={350} />
           )}
@@ -172,6 +177,8 @@ export default function CexAnalytics() {
       <Card title="Exchange Price Comparison">
         {tickersLoading ? (
           <LoadingChart height={300} />
+        ) : tickersError ? (
+          <ErrorState message={tickersError} onRetry={refetchTickers} />
         ) : (
           <DataTable columns={exchangeTableColumns} data={exchangeTableData} maxRows={20} />
         )}
@@ -182,6 +189,8 @@ export default function CexAnalytics() {
         <Card title="Avg Bid/Ask Spread by Exchange">
           {tickersLoading ? (
             <LoadingChart height={300} />
+          ) : tickersError ? (
+            <ErrorState message={tickersError} onRetry={refetchTickers} />
           ) : (
             <NilBarChart
               data={spreadData}
@@ -196,6 +205,8 @@ export default function CexAnalytics() {
         <Card title="CEX Volume Over Time (30d)">
           {chartLoading ? (
             <LoadingChart height={300} />
+          ) : chartError ? (
+            <ErrorState message={chartError} onRetry={refetchChart} />
           ) : (
             <NilAreaChart
               data={volumeOverTimeData}

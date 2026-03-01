@@ -9,6 +9,7 @@ import NilAreaChart from "@/components/charts/NilAreaChart";
 import NilBarChart from "@/components/charts/NilBarChart";
 import DataTable from "@/components/charts/DataTable";
 import LoadingChart from "@/components/ui/LoadingChart";
+import ErrorState from "@/components/ui/ErrorState";
 
 const PAIR_COLORS = [
   COLORS.green,
@@ -43,14 +44,14 @@ function formatNumber(v: unknown): string {
 
 export default function DexAnalytics() {
   const { data: kpiRows, loading: kpiLoading } = useDuneQuery(DUNE_QUERY_IDS.kpiSummary);
-  const { data: dailyVolRows, loading: dailyVolLoading } = useDuneQuery(DUNE_QUERY_IDS.dailyVolumeByPool);
-  const { data: cumVolRows, loading: cumVolLoading } = useDuneQuery(DUNE_QUERY_IDS.cumulativeVolume);
-  const { data: priceRows, loading: priceLoading } = useDuneQuery(DUNE_QUERY_IDS.priceOverTime);
-  const { data: buySellRows, loading: buySellLoading } = useDuneQuery(DUNE_QUERY_IDS.buySellVolume);
-  const { data: traderRows, loading: traderLoading } = useDuneQuery(DUNE_QUERY_IDS.dailyTraders);
-  const { data: newRetRows, loading: newRetLoading } = useDuneQuery(DUNE_QUERY_IDS.newVsReturning);
-  const { data: sizeDistRows, loading: sizeDistLoading } = useDuneQuery(DUNE_QUERY_IDS.tradeSizeDistribution);
-  const { data: topTraderRows, loading: topTraderLoading } = useDuneQuery(DUNE_QUERY_IDS.topTraders);
+  const { data: dailyVolRows, loading: dailyVolLoading, error: dailyVolError, refetch: refetchDailyVol } = useDuneQuery(DUNE_QUERY_IDS.dailyVolumeByPool);
+  const { data: cumVolRows, loading: cumVolLoading, error: cumVolError, refetch: refetchCumVol } = useDuneQuery(DUNE_QUERY_IDS.cumulativeVolume);
+  const { data: priceRows, loading: priceLoading, error: priceError, refetch: refetchPrice } = useDuneQuery(DUNE_QUERY_IDS.priceOverTime);
+  const { data: buySellRows, loading: buySellLoading, error: buySellError, refetch: refetchBuySell } = useDuneQuery(DUNE_QUERY_IDS.buySellVolume);
+  const { data: traderRows, loading: traderLoading, error: traderError, refetch: refetchTrader } = useDuneQuery(DUNE_QUERY_IDS.dailyTraders);
+  const { data: newRetRows, loading: newRetLoading, error: newRetError, refetch: refetchNewRet } = useDuneQuery(DUNE_QUERY_IDS.newVsReturning);
+  const { data: sizeDistRows, loading: sizeDistLoading, error: sizeDistError, refetch: refetchSizeDist } = useDuneQuery(DUNE_QUERY_IDS.tradeSizeDistribution);
+  const { data: topTraderRows, loading: topTraderLoading, error: topTraderError, refetch: refetchTopTrader } = useDuneQuery(DUNE_QUERY_IDS.topTraders);
 
   const kpi = kpiRows?.[0];
 
@@ -198,6 +199,8 @@ export default function DexAnalytics() {
         <Card title="Daily Volume by Pool">
           {dailyVolLoading ? (
             <LoadingChart height={300} />
+          ) : dailyVolError ? (
+            <ErrorState message={dailyVolError} onRetry={refetchDailyVol} />
           ) : (
             <NilBarChart
               data={pivotedVolumeData}
@@ -212,6 +215,8 @@ export default function DexAnalytics() {
         <Card title="Cumulative Volume">
           {cumVolLoading ? (
             <LoadingChart height={300} />
+          ) : cumVolError ? (
+            <ErrorState message={cumVolError} onRetry={refetchCumVol} />
           ) : (
             <NilAreaChart
               data={cumVolData}
@@ -229,6 +234,8 @@ export default function DexAnalytics() {
         <Card title="Price Over Time">
           {priceLoading ? (
             <LoadingChart height={300} />
+          ) : priceError ? (
+            <ErrorState message={priceError} onRetry={refetchPrice} />
           ) : (
             <NilAreaChart
               data={priceChartData}
@@ -243,6 +250,8 @@ export default function DexAnalytics() {
         <Card title="Buy vs Sell Volume">
           {buySellLoading ? (
             <LoadingChart height={300} />
+          ) : buySellError ? (
+            <ErrorState message={buySellError} onRetry={refetchBuySell} />
           ) : (
             <NilBarChart
               data={buySellData}
@@ -263,6 +272,8 @@ export default function DexAnalytics() {
         <Card title="Daily Unique Traders">
           {traderLoading ? (
             <LoadingChart height={300} />
+          ) : traderError ? (
+            <ErrorState message={traderError} onRetry={refetchTrader} />
           ) : (
             <NilBarChart
               data={traderData}
@@ -276,6 +287,8 @@ export default function DexAnalytics() {
         <Card title="New vs Returning Traders">
           {newRetLoading ? (
             <LoadingChart height={300} />
+          ) : newRetError ? (
+            <ErrorState message={newRetError} onRetry={refetchNewRet} />
           ) : (
             <NilBarChart
               data={newRetData}
@@ -294,6 +307,8 @@ export default function DexAnalytics() {
       <Card title="Trade Size Distribution">
         {sizeDistLoading ? (
           <LoadingChart height={300} />
+        ) : sizeDistError ? (
+          <ErrorState message={sizeDistError} onRetry={refetchSizeDist} />
         ) : (
           <NilBarChart
             data={sizeDistData}
@@ -308,6 +323,8 @@ export default function DexAnalytics() {
       <Card title="Top Traders">
         {topTraderLoading ? (
           <LoadingChart height={300} />
+        ) : topTraderError ? (
+          <ErrorState message={topTraderError} onRetry={refetchTopTrader} />
         ) : (
           <DataTable columns={topTraderColumns} data={topTraderRows ?? []} maxRows={20} />
         )}
