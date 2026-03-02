@@ -276,18 +276,7 @@ export default function DexAnalytics() {
         )}
       </Card>
 
-      {/* 6. Top Traders */}
-      <Card title="Top Traders">
-        {topTraderLoading ? (
-          <LoadingChart height={300} />
-        ) : topTraderError ? (
-          <ErrorState message={topTraderError} onRetry={refetchTopTrader} />
-        ) : (
-          <DataTable columns={topTraderColumns} data={topTraderRows ?? []} maxRows={25} />
-        )}
-      </Card>
-
-      {/* 7. Trade Size Distribution */}
+      {/* 6. Trade Size Distribution */}
       <Card title="Trade Size Distribution">
         {sizeDistLoading ? (
           <LoadingChart height={300} />
@@ -303,18 +292,7 @@ export default function DexAnalytics() {
         )}
       </Card>
 
-      {/* 8. Largest Trades */}
-      <Card title="Largest Trades (30d)">
-        {largestLoading ? (
-          <LoadingChart height={300} />
-        ) : largestError ? (
-          <ErrorState message={largestError} onRetry={refetchLargest} />
-        ) : (
-          <DataTable columns={largestTradeColumns} data={largestTradeRows ?? []} maxRows={25} />
-        )}
-      </Card>
-
-      {/* 9. New vs Returning Traders */}
+      {/* 7. New vs Returning Traders */}
       <Card title="New vs Returning Traders">
         {newRetLoading ? (
           <LoadingChart height={300} />
@@ -330,6 +308,30 @@ export default function DexAnalytics() {
             ]}
             height={300}
           />
+        )}
+      </Card>
+
+      {/* --- Data Tables --- */}
+
+      {/* 8. Top Traders */}
+      <Card title="Top Traders">
+        {topTraderLoading ? (
+          <LoadingChart height={300} />
+        ) : topTraderError ? (
+          <ErrorState message={topTraderError} onRetry={refetchTopTrader} />
+        ) : (
+          <DataTable columns={topTraderColumns} data={topTraderRows ?? []} maxRows={25} />
+        )}
+      </Card>
+
+      {/* 9. Largest Trades */}
+      <Card title="Largest Trades (30d)">
+        {largestLoading ? (
+          <LoadingChart height={300} />
+        ) : largestError ? (
+          <ErrorState message={largestError} onRetry={refetchLargest} />
+        ) : (
+          <DataTable columns={largestTradeColumns} data={largestTradeRows ?? []} maxRows={25} />
         )}
       </Card>
 
