@@ -2,6 +2,8 @@ export const NIL_CONTRACT = "0x7cf9a80db3b29ee8efe3710aadb7b95270572d47";
 export const COINGECKO_ID = "nillion";
 export const COINGECKO_BASE_URL = "https://api.coingecko.com/api/v3";
 export const DUNE_BASE_URL = "https://api.dune.com/api/v1";
+export const MEXC_BASE_URL = "https://contract.mexc.com";
+export const MEXC_SYMBOL = "NIL_USDT";
 
 export const DUNE_QUERY_IDS = {
   kpiSummary: 6760697,
@@ -30,6 +32,9 @@ export const CACHE_TTL = {
   historical: 300,
   tickers: 300,
   dune: 900,
+  mexcTicker: 60,
+  mexcFunding: 300,
+  mexcKline: 300,
 } as const;
 
 export const COLORS = {

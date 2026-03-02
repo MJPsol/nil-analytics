@@ -41,6 +41,53 @@ export interface MarketChartData {
   total_volumes: [number, number][];
 }
 
+// MEXC Contract API types
+export interface MexcTicker {
+  symbol: string;
+  lastPrice: number;
+  bid1: number;
+  ask1: number;
+  volume24: number;
+  amount24: number;
+  holdVol: number;
+  lower24Price: number;
+  high24Price: number;
+  riseFallRate: number;
+  riseFallValue: number;
+  indexPrice: number;
+  fairPrice: number;
+  fundingRate: number;
+  maxBidPrice: number;
+  minAskPrice: number;
+  timestamp: number;
+  riseFallRates: Record<string, number>;
+}
+
+export interface MexcFundingRate {
+  symbol: string;
+  fundingRate: number;
+  settleTime: number;
+  collectCycle: number;
+}
+
+export interface MexcFundingHistoryResponse {
+  pageSize: number;
+  totalCount: number;
+  totalPage: number;
+  currentPage: number;
+  resultList: MexcFundingRate[];
+}
+
+export interface MexcKlineData {
+  time: number[];
+  open: number[];
+  close: number[];
+  high: number[];
+  low: number[];
+  vol: number[];
+  amount: number[];
+}
+
 // Dune types
 export interface DuneExecutionResult {
   execution_id: string;
