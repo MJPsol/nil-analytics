@@ -1,18 +1,7 @@
 "use client";
 
 import { usePrice } from "@/lib/hooks";
-
-function formatPrice(n: number): string {
-  if (n < 0.01) return n.toFixed(6);
-  if (n < 1) return n.toFixed(4);
-  return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function formatMarketCap(n: number): string {
-  if (n >= 1_000_000_000) return "$" + (n / 1_000_000_000).toFixed(2) + "B";
-  if (n >= 1_000_000) return "$" + (n / 1_000_000).toFixed(2) + "M";
-  return "$" + n.toLocaleString();
-}
+import { formatPrice, formatMarketCap } from "@/lib/formatters";
 
 export default function Header() {
   const { data: price, loading } = usePrice();

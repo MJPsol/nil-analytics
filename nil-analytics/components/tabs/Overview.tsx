@@ -98,7 +98,7 @@ export default function Overview() {
           ) : duneKpiError ? (
             <ErrorState message={duneKpiError} onRetry={refetchDuneKpi} />
           ) : (
-            <DonutChart data={volumeDonutData} height={300} />
+            <DonutChart data={volumeDonutData} height={300} valuePrefix="$" />
           )}
         </Card>
 

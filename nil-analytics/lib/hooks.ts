@@ -33,7 +33,10 @@ function useFetch<T>(url: string, refreshInterval?: number): UseFetchResult<T> {
     let cancelled = false;
 
     async function fetchData() {
-      setLoading(true);
+      // Stale-while-revalidate: only show loading skeleton on initial fetch
+      if (!data) {
+        setLoading(true);
+      }
       setError(null);
       try {
         const res = await fetch(url);
@@ -66,6 +69,7 @@ function useFetch<T>(url: string, refreshInterval?: number): UseFetchResult<T> {
       cancelled = true;
       if (intervalId) clearInterval(intervalId);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, refreshInterval, tick]);
 
   return { data, loading, error, refetch };

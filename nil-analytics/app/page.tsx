@@ -30,7 +30,12 @@ export default function Home() {
       <Header />
       <TabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+      <main
+        className="mx-auto w-full max-w-7xl flex-1 px-4 py-6"
+        role="tabpanel"
+        id={`tabpanel-${activeTab}`}
+        aria-labelledby={`tab-${activeTab}`}
+      >
         <TabContent activeTab={activeTab} />
       </main>
 

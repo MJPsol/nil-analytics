@@ -12,7 +12,6 @@ const OPTIONS: { value: TimeRange; label: string }[] = [
   { value: "30", label: "30D" },
   { value: "90", label: "90D" },
   { value: "365", label: "1Y" },
-  { value: "max", label: "All" },
 ];
 
 export default function TimeRangeToggle({ value, onChange }: TimeRangeToggleProps) {

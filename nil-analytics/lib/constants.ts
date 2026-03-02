@@ -5,22 +5,17 @@ export const DUNE_BASE_URL = "https://api.dune.com/api/v1";
 
 export const DUNE_QUERY_IDS = {
   kpiSummary: 6760697,
-  dailyVolumeByPool: 6760724,
-  cumulativeVolume: 6760725,
-  priceOverTime: 6760730,
-  buySellVolume: 6760734,
-  dailyTraders: 6760736,
+  cumulativeVolume: 6760724,
+  priceOverTime: 6760725,
+  buySellVolume: 6760730,
+  dailyTraders: 6760734,
+  topTraders: 6760736,
   tradeSizeDistribution: 6760739,
-  topTraders: 6760740,
-  netBuySell: 6761000,
-  avgTradeSize: 6761001,
+  largestTrades: 6760740,
   newVsReturning: 6761002,
-  weeklyVolume: 6761003,
   holderCount: 6761004,
-  tokenConcentration: 6761005,
-  volumeLiquidity: 6761006,
-  priceImpact: 6761009,
-  heatmap: 6761010,
+  tradingHeatmap: 6761005,
+  tokenConcentration: 6764578,
 } as const;
 
 export const CACHE_TTL = {

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { COLORS, DUNE_QUERY_IDS } from "@/lib/constants";
+import { truncateAddress } from "@/lib/formatters";
 import { useCoinData, useMarketChart, useDuneQuery } from "@/lib/hooks";
 import Card from "@/components/ui/Card";
 import KpiCounter from "@/components/widgets/KpiCounter";
@@ -12,15 +13,9 @@ import NilBarChart from "@/components/charts/NilBarChart";
 import LoadingChart from "@/components/ui/LoadingChart";
 import ErrorState from "@/components/ui/ErrorState";
 
-function truncateAddress(addr: unknown): string {
-  const s = String(addr ?? "");
-  if (s.length <= 10) return s;
-  return s.slice(0, 6) + "..." + s.slice(-4);
-}
-
 export default function Tokenomics() {
   const { data: coinData, loading: coinLoading, error: coinError, refetch: refetchCoin } = useCoinData();
-  const { data: mcapChart, loading: mcapLoading, error: mcapError, refetch: refetchMcap } = useMarketChart("max");
+  const { data: mcapChart, loading: mcapLoading, error: mcapError, refetch: refetchMcap } = useMarketChart("365");
   const { data: holderRows, loading: holderLoading, error: holderError, refetch: refetchHolder } = useDuneQuery(DUNE_QUERY_IDS.holderCount);
   const { data: concRows, loading: concLoading, error: concError, refetch: refetchConc } = useDuneQuery(DUNE_QUERY_IDS.tokenConcentration);
 
@@ -121,7 +116,7 @@ export default function Tokenomics() {
       </div>
 
       {/* Holder Count Over Time */}
-      <Card title="Holder Count Over Time">
+      <Card title="Ethereum Holder Count Over Time">
         {holderLoading ? (
           <LoadingChart height={300} />
         ) : holderError ? (

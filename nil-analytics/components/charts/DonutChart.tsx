@@ -19,9 +19,10 @@ interface DonutDataItem {
 interface DonutChartProps {
   data: DonutDataItem[];
   height?: number;
+  valuePrefix?: string;
 }
 
-export default function DonutChart({ data, height = 300 }: DonutChartProps) {
+export default function DonutChart({ data, height = 300, valuePrefix = "" }: DonutChartProps) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
@@ -48,7 +49,9 @@ export default function DonutChart({ data, height = 300 }: DonutChartProps) {
             color: COLORS.white,
           }}
           formatter={(value) => [
-            typeof value === "number" ? value.toLocaleString() : "—",
+            typeof value === "number"
+              ? valuePrefix + value.toLocaleString()
+              : "—",
             "",
           ]}
         />

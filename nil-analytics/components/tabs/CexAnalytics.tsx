@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { COLORS } from "@/lib/constants";
+import { formatUsd, formatPct } from "@/lib/formatters";
 import { useTickers, useMarketChart } from "@/lib/hooks";
 import Card from "@/components/ui/Card";
 import KpiCounter from "@/components/widgets/KpiCounter";
@@ -19,20 +20,6 @@ const TARGET_COLORS: Record<string, string> = {
   USDC: "#2775CA",
   USD: "#85BB65",
 };
-
-function formatUsd(v: unknown): string {
-  const n = Number(v);
-  if (isNaN(n)) return "--";
-  if (n >= 1_000_000) return "$" + (n / 1_000_000).toFixed(2) + "M";
-  if (n >= 1_000) return "$" + (n / 1_000).toFixed(2) + "K";
-  return "$" + n.toFixed(2);
-}
-
-function formatPct(v: unknown): string {
-  const n = Number(v);
-  if (isNaN(n)) return "--";
-  return n.toFixed(3) + "%";
-}
 
 export default function CexAnalytics() {
   const { data: tickers, loading: tickersLoading, error: tickersError, refetch: refetchTickers } = useTickers();
@@ -168,21 +155,10 @@ export default function CexAnalytics() {
           ) : tickersError ? (
             <ErrorState message={tickersError} onRetry={refetchTickers} />
           ) : (
-            <DonutChart data={pairDonutData} height={350} />
+            <DonutChart data={pairDonutData} height={350} valuePrefix="$" />
           )}
         </Card>
       </div>
-
-      {/* Exchange Price Comparison (full width) */}
-      <Card title="Exchange Price Comparison">
-        {tickersLoading ? (
-          <LoadingChart height={300} />
-        ) : tickersError ? (
-          <ErrorState message={tickersError} onRetry={refetchTickers} />
-        ) : (
-          <DataTable columns={exchangeTableColumns} data={exchangeTableData} maxRows={20} />
-        )}
-      </Card>
 
       {/* Bid/Ask Spread + CEX Volume Over Time */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -218,6 +194,17 @@ export default function CexAnalytics() {
           )}
         </Card>
       </div>
+
+      {/* Exchange Price Comparison (full width) */}
+      <Card title="Exchange Price Comparison">
+        {tickersLoading ? (
+          <LoadingChart height={300} />
+        ) : tickersError ? (
+          <ErrorState message={tickersError} onRetry={refetchTickers} />
+        ) : (
+          <DataTable columns={exchangeTableColumns} data={exchangeTableData} maxRows={20} />
+        )}
+      </Card>
     </div>
   );
 }

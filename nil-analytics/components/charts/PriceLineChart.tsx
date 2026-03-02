@@ -10,6 +10,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { COLORS } from "@/lib/constants";
+import { formatChartValue } from "@/lib/formatters";
 
 interface PriceLineChartProps {
   data: { timestamp: number; value: number }[];
@@ -23,14 +24,6 @@ function formatDate(ts: number): string {
     month: "short",
     day: "numeric",
   });
-}
-
-function formatValue(v: number, prefix: string): string {
-  if (v >= 1_000_000_000) return prefix + (v / 1_000_000_000).toFixed(2) + "B";
-  if (v >= 1_000_000) return prefix + (v / 1_000_000).toFixed(2) + "M";
-  if (v >= 1_000) return prefix + (v / 1_000).toFixed(2) + "K";
-  if (v < 0.01) return prefix + v.toFixed(6);
-  return prefix + v.toFixed(2);
 }
 
 export default function PriceLineChart({
@@ -50,7 +43,7 @@ export default function PriceLineChart({
           stroke={COLORS.grid}
         />
         <YAxis
-          tickFormatter={(v: number) => formatValue(v, valuePrefix)}
+          tickFormatter={(v: number) => formatChartValue(v, valuePrefix)}
           tick={{ fontSize: 12, fill: COLORS.muted }}
           stroke={COLORS.grid}
           width={70}
@@ -72,7 +65,7 @@ export default function PriceLineChart({
               : String(label)
           }
           formatter={(value) => [
-            typeof value === "number" ? formatValue(value, valuePrefix) : "—",
+            typeof value === "number" ? formatChartValue(value, valuePrefix) : "—",
             "Value",
           ]}
         />

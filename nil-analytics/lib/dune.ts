@@ -1,29 +1,6 @@
 import { DUNE_BASE_URL, CACHE_TTL } from "./constants";
+import { getCached, setCache } from "./cache";
 import type { DuneExecutionResult } from "./types";
-
-// ---------------------------------------------------------------------------
-// In-memory cache
-// ---------------------------------------------------------------------------
-interface CacheEntry<T> {
-  data: T;
-  expiresAt: number;
-}
-
-const cache = new Map<string, CacheEntry<unknown>>();
-
-function getCached<T>(key: string): T | null {
-  const entry = cache.get(key);
-  if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    cache.delete(key);
-    return null;
-  }
-  return entry.data as T;
-}
-
-function setCache<T>(key: string, data: T, ttlSeconds: number): void {
-  cache.set(key, { data, expiresAt: Date.now() + ttlSeconds * 1000 });
-}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -61,8 +38,8 @@ async function pollExecution(
 
     const data = (await res.json()) as DuneExecutionResult;
 
-    if (data.state === "QUERY_STATE_COMPLETED" && data.result) {
-      return data.result.rows;
+    if (data.state === "QUERY_STATE_COMPLETED") {
+      return data.result?.rows ?? [];
     }
     if (
       data.state === "QUERY_STATE_FAILED" ||
@@ -108,10 +85,9 @@ export async function getLatestResults(
     });
     if (res.ok) {
       const data = (await res.json()) as DuneExecutionResult;
-      if (data.result?.rows) {
-        setCache(cacheKey, data.result.rows, CACHE_TTL.dune);
-        return data.result.rows;
-      }
+      const rows = data.result?.rows ?? [];
+      setCache(cacheKey, rows, CACHE_TTL.dune);
+      return rows;
     }
   } catch {
     // fall through to execution path

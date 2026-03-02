@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme inline {
@@ -9,13 +8,12 @@
   --color-nil-grid: #2A2A2A;
   --color-nil-muted: #A0A0A0;
   --color-nil-red: #FF4D4D;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: var(--font-inter, 'Inter', system-ui, sans-serif);
 }
 
 body {
   background-color: #0A0A0A;
   color: #FFFFFF;
-  font-family: 'Inter', system-ui, sans-serif;
 }
 
 /* Custom scrollbar for dark theme */

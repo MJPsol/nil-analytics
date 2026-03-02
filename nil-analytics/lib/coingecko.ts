@@ -1,32 +1,15 @@
 import { COINGECKO_BASE_URL, COINGECKO_ID, CACHE_TTL } from "./constants";
-import type { CoinGeckoPrice, CoinGeckoCoinData, CoinGeckoTicker, MarketChartData, TimeRange } from "./types";
+import { getCached, setCache } from "./cache";
+import type {
+  CoinGeckoPrice,
+  CoinGeckoCoinData,
+  CoinGeckoTicker,
+  MarketChartData,
+  TimeRange,
+} from "./types";
 
 // ---------------------------------------------------------------------------
-// In-memory cache
-// ---------------------------------------------------------------------------
-interface CacheEntry<T> {
-  data: T;
-  expiresAt: number;
-}
-
-const cache = new Map<string, CacheEntry<unknown>>();
-
-function getCached<T>(key: string): T | null {
-  const entry = cache.get(key);
-  if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    cache.delete(key);
-    return null;
-  }
-  return entry.data as T;
-}
-
-function setCache<T>(key: string, data: T, ttlSeconds: number): void {
-  cache.set(key, { data, expiresAt: Date.now() + ttlSeconds * 1000 });
-}
-
-// ---------------------------------------------------------------------------
-// Shared fetch helper
+// Shared fetch helper with 429 retry
 // ---------------------------------------------------------------------------
 function buildHeaders(): HeadersInit {
   const headers: HeadersInit = { Accept: "application/json" };
@@ -37,13 +20,34 @@ function buildHeaders(): HeadersInit {
   return headers;
 }
 
+const MAX_RETRIES = 3;
+const DEFAULT_BACKOFF_MS = 5_000;
+
 async function cgFetch<T>(path: string): Promise<T> {
   const url = `${COINGECKO_BASE_URL}${path}`;
-  const res = await fetch(url, { headers: buildHeaders() });
-  if (!res.ok) {
+  const headers = buildHeaders();
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const res = await fetch(url, { headers });
+
+    if (res.ok) {
+      return res.json() as Promise<T>;
+    }
+
+    // Handle 429 rate limiting with exponential backoff
+    if (res.status === 429 && attempt < MAX_RETRIES) {
+      const retryAfter = res.headers.get("Retry-After");
+      const waitMs = retryAfter
+        ? parseInt(retryAfter, 10) * 1000
+        : DEFAULT_BACKOFF_MS * (attempt + 1);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+
     throw new Error(`CoinGecko API error: ${res.status} ${res.statusText}`);
   }
-  return res.json() as Promise<T>;
+
+  throw new Error("CoinGecko API: max retries exceeded");
 }
 
 // ---------------------------------------------------------------------------
@@ -110,6 +114,20 @@ export async function getTickers(): Promise<CoinGeckoTicker[]> {
   const data = await cgFetch<{ tickers: CoinGeckoTicker[] }>(
     `/coins/${COINGECKO_ID}/tickers?include_exchange_logo=false&depth=true`,
   );
-  setCache(cacheKey, data, CACHE_TTL.tickers);
-  return data.tickers;
+  // Filter out DEX tickers — keep only centralized exchanges.
+  // DEX entries typically have a contract address as the target (0x…) or
+  // a market identifier containing known DEX names.
+  const DEX_IDENTIFIERS = ["uniswap", "sushiswap", "pancakeswap", "curve", "balancer", "raydium", "orca"];
+  const cexOnly = {
+    ...data,
+    tickers: data.tickers.filter((t) => {
+      const id = t.market?.identifier?.toLowerCase() ?? "";
+      if (DEX_IDENTIFIERS.some((dex) => id.includes(dex))) return false;
+      // Targets that look like contract addresses (0x + hex)
+      if (/^0x[a-fA-F0-9]{10,}/i.test(t.target)) return false;
+      return true;
+    }),
+  };
+  setCache(cacheKey, cexOnly, CACHE_TTL.tickers);
+  return cexOnly.tickers;
 }

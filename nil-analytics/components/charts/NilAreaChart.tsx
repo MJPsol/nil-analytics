@@ -9,7 +9,21 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { useId } from "react";
 import { COLORS } from "@/lib/constants";
+import { formatTick } from "@/lib/formatters";
+
+function formatXTick(value: unknown): string {
+  if (typeof value === "number" && value > 1_000_000_000_000) {
+    // millisecond epoch → short date
+    return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  if (typeof value === "number" && value > 1_000_000_000) {
+    // second epoch → short date
+    return new Date(value * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  return String(value);
+}
 
 interface NilAreaChartProps {
   data: Record<string, unknown>[];
@@ -20,13 +34,6 @@ interface NilAreaChartProps {
   color?: string;
 }
 
-function formatTick(v: number, prefix: string): string {
-  if (v >= 1_000_000_000) return prefix + (v / 1_000_000_000).toFixed(1) + "B";
-  if (v >= 1_000_000) return prefix + (v / 1_000_000).toFixed(1) + "M";
-  if (v >= 1_000) return prefix + (v / 1_000).toFixed(1) + "K";
-  return prefix + v.toFixed(2);
-}
-
 export default function NilAreaChart({
   data,
   xKey,
@@ -35,7 +42,8 @@ export default function NilAreaChart({
   valuePrefix = "",
   color = COLORS.green,
 }: NilAreaChartProps) {
-  const gradientId = `areaGradient-${yKey}`;
+  const id = useId();
+  const gradientId = `areaGradient-${id}`;
 
   return (
     <ResponsiveContainer width="100%" height={height}>
@@ -49,6 +57,7 @@ export default function NilAreaChart({
         <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} />
         <XAxis
           dataKey={xKey}
+          tickFormatter={formatXTick}
           tick={{ fontSize: 12, fill: COLORS.muted }}
           stroke={COLORS.grid}
         />
@@ -64,6 +73,13 @@ export default function NilAreaChart({
             border: `1px solid ${COLORS.green}`,
             borderRadius: 8,
             color: COLORS.white,
+          }}
+          labelFormatter={(label) => {
+            if (typeof label === "number" && label > 1_000_000_000_000)
+              return new Date(label).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+            if (typeof label === "number" && label > 1_000_000_000)
+              return new Date(label * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+            return String(label);
           }}
           formatter={(value) => [
             typeof value === "number" ? formatTick(value, valuePrefix) : "—",

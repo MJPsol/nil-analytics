@@ -16,13 +16,17 @@ const TABS: { id: TabId; label: string }[] = [
 
 export default function TabNav({ activeTab, onTabChange }: TabNavProps) {
   return (
-    <nav className="border-b border-nil-grid">
-      <div className="mx-auto flex max-w-7xl gap-0 px-4">
+    <nav className="border-b border-nil-grid" aria-label="Dashboard sections">
+      <div className="mx-auto flex max-w-7xl gap-0 px-4" role="tablist">
         {TABS.map((tab) => {
           const isActive = tab.id === activeTab;
           return (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`tabpanel-${tab.id}`}
+              id={`tab-${tab.id}`}
               onClick={() => onTabChange(tab.id)}
               className={`relative px-4 py-3 text-sm font-medium transition-colors ${
                 isActive
