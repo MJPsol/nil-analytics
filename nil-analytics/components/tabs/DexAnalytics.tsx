@@ -24,6 +24,8 @@ export default function DexAnalytics() {
   const { data: largestTradeRows, loading: largestLoading, error: largestError, refetch: refetchLargest } = useDuneQuery(DUNE_QUERY_IDS.largestTrades);
   const { data: newRetRows, loading: newRetLoading, error: newRetError, refetch: refetchNewRet } = useDuneQuery(DUNE_QUERY_IDS.newVsReturning);
   const { data: heatmapRows, loading: heatmapLoading, error: heatmapError, refetch: refetchHeatmap } = useDuneQuery(DUNE_QUERY_IDS.tradingHeatmap);
+  const { data: holderRows, loading: holderLoading, error: holderError, refetch: refetchHolder } = useDuneQuery(DUNE_QUERY_IDS.holderCount);
+  const { data: concRows, loading: concLoading, error: concError, refetch: refetchConc } = useDuneQuery(DUNE_QUERY_IDS.tokenConcentration);
 
   const kpi = kpiRows?.[0];
 
@@ -159,6 +161,26 @@ export default function DexAnalytics() {
     { key: "trade_count", label: "Trades", align: "right" as const, format: (v: unknown) => formatNumber(v) },
     { key: "volume_usd", label: "Volume (USD)", align: "right" as const, format: (v: unknown) => formatUsd(v) },
   ];
+
+  // --- Holder Count Over Time ---
+  const holderData = useMemo(() => {
+    if (!holderRows) return [];
+    return holderRows
+      .map((r) => ({
+        day: String(r.day ?? "").slice(0, 10),
+        holder_count: Number(r.holder_count ?? 0),
+      }))
+      .sort((a, b) => a.day.localeCompare(b.day));
+  }, [holderRows]);
+
+  // --- Token Concentration (Top Holders) ---
+  const concentrationData = useMemo(() => {
+    if (!concRows) return [];
+    return concRows.map((r) => ({
+      address: truncateAddress(r.address),
+      balance: Number(r.balance ?? 0),
+    }));
+  }, [concRows]);
 
   return (
     <div className="space-y-4">
@@ -311,9 +333,42 @@ export default function DexAnalytics() {
         )}
       </Card>
 
+      {/* 8. Ethereum Holder Count Over Time */}
+      <Card title="Ethereum Holder Count Over Time">
+        {holderLoading ? (
+          <LoadingChart height={300} />
+        ) : holderError ? (
+          <ErrorState message={holderError} onRetry={refetchHolder} />
+        ) : (
+          <NilAreaChart
+            data={holderData}
+            xKey="day"
+            yKey="holder_count"
+            height={300}
+          />
+        )}
+      </Card>
+
+      {/* 9. Token Concentration (Top Holders) */}
+      <Card title="Token Concentration (Top Holders)">
+        {concLoading ? (
+          <LoadingChart height={350} />
+        ) : concError ? (
+          <ErrorState message={concError} onRetry={refetchConc} />
+        ) : (
+          <NilBarChart
+            data={concentrationData}
+            xKey="address"
+            series={[{ dataKey: "balance", name: "Balance", color: COLORS.green }]}
+            height={350}
+            layout="vertical"
+          />
+        )}
+      </Card>
+
       {/* --- Data Tables --- */}
 
-      {/* 8. Top Traders */}
+      {/* 10. Top Traders */}
       <Card title="Top Traders">
         {topTraderLoading ? (
           <LoadingChart height={300} />
