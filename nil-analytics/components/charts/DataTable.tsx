@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 
 interface Column {
   key: string;
   label: string;
   format?: (value: unknown) => string;
+  render?: (value: unknown, row: Record<string, unknown>) => ReactNode;
   align?: "left" | "right" | "center";
 }
 
@@ -98,7 +99,9 @@ export default function DataTable({
                   key={col.key}
                   className={`px-4 py-3 ${alignClass(col.align)}`}
                 >
-                  {col.format
+                  {col.render
+                    ? col.render(row[col.key], row)
+                    : col.format
                     ? col.format(row[col.key])
                     : String(row[col.key] ?? "—")}
                 </td>

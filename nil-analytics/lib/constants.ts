@@ -16,6 +16,13 @@ export const DUNE_QUERY_IDS = {
   holderCount: 6761004,
   tradingHeatmap: 6761005,
   tokenConcentration: 6764578,
+  dailyVolumeByPool: 6765578,
+  priceImpact: 6765579,
+  netBuySellPressure: 6765581,
+  avgTradeSize: 6765583,
+  liquidityPoolDepth: 6765584,
+  weeklyVolumeTrend: 6765585,
+  traderCohortRetention: 6765586,
 } as const;
 
 export const CACHE_TTL = {
