@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { COLORS } from "@/lib/constants";
 import { formatUsd, formatPct } from "@/lib/formatters";
 import { useTickers, useMarketChart } from "@/lib/hooks";
@@ -12,6 +12,9 @@ import DonutChart from "@/components/charts/DonutChart";
 import DataTable from "@/components/charts/DataTable";
 import LoadingChart from "@/components/ui/LoadingChart";
 import ErrorState from "@/components/ui/ErrorState";
+import CexPerps from "./CexPerps";
+
+type CexSubTab = "spot" | "perps";
 
 const TARGET_COLORS: Record<string, string> = {
   USDT: COLORS.green,
@@ -22,6 +25,7 @@ const TARGET_COLORS: Record<string, string> = {
 };
 
 export default function CexAnalytics() {
+  const [subTab, setSubTab] = useState<CexSubTab>("spot");
   const { data: tickers, loading: tickersLoading, error: tickersError, refetch: refetchTickers } = useTickers();
   const { data: chartData, loading: chartLoading, error: chartError, refetch: refetchChart } = useMarketChart("30");
 
@@ -120,91 +124,121 @@ export default function CexAnalytics() {
 
   return (
     <div className="space-y-4">
-      {/* CEX 24h Volume KPI */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCounter
-          label="CEX 24h Volume"
-          value={cexVolume || null}
-          prefix="$"
-          loading={tickersLoading}
-        />
+      {/* Sub-tab toggle */}
+      <div className="flex gap-2">
+        <button
+          onClick={() => setSubTab("spot")}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            subTab === "spot"
+              ? "bg-nil-green text-nil-bg"
+              : "bg-nil-card text-nil-muted hover:text-white"
+          }`}
+        >
+          Spot
+        </button>
+        <button
+          onClick={() => setSubTab("perps")}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            subTab === "perps"
+              ? "bg-nil-green text-nil-bg"
+              : "bg-nil-card text-nil-muted hover:text-white"
+          }`}
+        >
+          Perpetuals
+        </button>
       </div>
 
-      {/* Volume by Exchange + Volume by Trading Pair */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Volume by Exchange (24h)">
-          {tickersLoading ? (
-            <LoadingChart height={350} />
-          ) : tickersError ? (
-            <ErrorState message={tickersError} onRetry={refetchTickers} />
-          ) : (
-            <NilBarChart
-              data={exchangeVolData}
-              xKey="exchange"
-              series={[{ dataKey: "volume", name: "Volume (USD)", color: COLORS.green }]}
-              height={350}
-              layout="vertical"
-              valuePrefix="$"
+      {subTab === "spot" ? (
+        <>
+          {/* CEX 24h Volume KPI */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <KpiCounter
+              label="CEX 24h Volume"
+              value={cexVolume || null}
+              prefix="$"
+              loading={tickersLoading}
             />
-          )}
-        </Card>
+          </div>
 
-        <Card title="Volume by Trading Pair">
-          {tickersLoading ? (
-            <LoadingChart height={350} />
-          ) : tickersError ? (
-            <ErrorState message={tickersError} onRetry={refetchTickers} />
-          ) : (
-            <DonutChart data={pairDonutData} height={350} valuePrefix="$" />
-          )}
-        </Card>
-      </div>
+          {/* Volume by Exchange + Volume by Trading Pair */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card title="Volume by Exchange (24h)">
+              {tickersLoading ? (
+                <LoadingChart height={350} />
+              ) : tickersError ? (
+                <ErrorState message={tickersError} onRetry={refetchTickers} />
+              ) : (
+                <NilBarChart
+                  data={exchangeVolData}
+                  xKey="exchange"
+                  series={[{ dataKey: "volume", name: "Volume (USD)", color: COLORS.green }]}
+                  height={350}
+                  layout="vertical"
+                  valuePrefix="$"
+                />
+              )}
+            </Card>
 
-      {/* Bid/Ask Spread + CEX Volume Over Time */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Avg Bid/Ask Spread by Exchange">
-          {tickersLoading ? (
-            <LoadingChart height={300} />
-          ) : tickersError ? (
-            <ErrorState message={tickersError} onRetry={refetchTickers} />
-          ) : (
-            <NilBarChart
-              data={spreadData}
-              xKey="exchange"
-              series={[{ dataKey: "avg_spread", name: "Avg Spread %", color: COLORS.green }]}
-              height={300}
-              layout="vertical"
-            />
-          )}
-        </Card>
+            <Card title="Volume by Trading Pair">
+              {tickersLoading ? (
+                <LoadingChart height={350} />
+              ) : tickersError ? (
+                <ErrorState message={tickersError} onRetry={refetchTickers} />
+              ) : (
+                <DonutChart data={pairDonutData} height={350} valuePrefix="$" />
+              )}
+            </Card>
+          </div>
 
-        <Card title="CEX Volume Over Time (30d)">
-          {chartLoading ? (
-            <LoadingChart height={300} />
-          ) : chartError ? (
-            <ErrorState message={chartError} onRetry={refetchChart} />
-          ) : (
-            <NilAreaChart
-              data={volumeOverTimeData}
-              xKey="timestamp"
-              yKey="volume"
-              height={300}
-              valuePrefix="$"
-            />
-          )}
-        </Card>
-      </div>
+          {/* Bid/Ask Spread + CEX Volume Over Time */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card title="Avg Bid/Ask Spread by Exchange">
+              {tickersLoading ? (
+                <LoadingChart height={300} />
+              ) : tickersError ? (
+                <ErrorState message={tickersError} onRetry={refetchTickers} />
+              ) : (
+                <NilBarChart
+                  data={spreadData}
+                  xKey="exchange"
+                  series={[{ dataKey: "avg_spread", name: "Avg Spread %", color: COLORS.green }]}
+                  height={300}
+                  layout="vertical"
+                />
+              )}
+            </Card>
 
-      {/* Exchange Price Comparison (full width) */}
-      <Card title="Exchange Price Comparison">
-        {tickersLoading ? (
-          <LoadingChart height={300} />
-        ) : tickersError ? (
-          <ErrorState message={tickersError} onRetry={refetchTickers} />
-        ) : (
-          <DataTable columns={exchangeTableColumns} data={exchangeTableData} maxRows={20} />
-        )}
-      </Card>
+            <Card title="CEX Volume Over Time (30d)">
+              {chartLoading ? (
+                <LoadingChart height={300} />
+              ) : chartError ? (
+                <ErrorState message={chartError} onRetry={refetchChart} />
+              ) : (
+                <NilAreaChart
+                  data={volumeOverTimeData}
+                  xKey="timestamp"
+                  yKey="volume"
+                  height={300}
+                  valuePrefix="$"
+                />
+              )}
+            </Card>
+          </div>
+
+          {/* Exchange Price Comparison (full width) */}
+          <Card title="Exchange Price Comparison">
+            {tickersLoading ? (
+              <LoadingChart height={300} />
+            ) : tickersError ? (
+              <ErrorState message={tickersError} onRetry={refetchTickers} />
+            ) : (
+              <DataTable columns={exchangeTableColumns} data={exchangeTableData} maxRows={20} />
+            )}
+          </Card>
+        </>
+      ) : (
+        <CexPerps />
+      )}
     </div>
   );
 }

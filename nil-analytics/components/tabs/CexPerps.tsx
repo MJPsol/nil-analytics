@@ -161,7 +161,7 @@ export default function CexPerps() {
         ) : (
           <DataTable
             columns={fundingColumns}
-            data={fundingRows ?? []}
+            data={(fundingRows ?? []) as unknown as Record<string, unknown>[]}
             maxRows={30}
           />
         )}
