@@ -7,6 +7,9 @@ import type {
   CoinGeckoTicker,
   MarketChartData,
   TimeRange,
+  MexcTicker,
+  MexcFundingRate,
+  MexcKlineData,
 } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -104,4 +107,23 @@ export function useDuneQuery(
   queryId: number,
 ): UseFetchResult<Record<string, unknown>[]> {
   return useFetch<Record<string, unknown>[]>(`/api/dune/${queryId}`);
+}
+
+// ---------------------------------------------------------------------------
+// MEXC hooks
+// ---------------------------------------------------------------------------
+
+/** MEXC NIL_USDT perpetual ticker, refreshed every 60 seconds. */
+export function useMexcTicker(): UseFetchResult<MexcTicker> {
+  return useFetch<MexcTicker>("/api/mexc/ticker", 60);
+}
+
+/** MEXC NIL_USDT funding rate history (latest 100 snapshots). */
+export function useMexcFundingHistory(): UseFetchResult<MexcFundingRate[]> {
+  return useFetch<MexcFundingRate[]>("/api/mexc/funding-history");
+}
+
+/** MEXC NIL_USDT hourly kline data (last 7 days). */
+export function useMexcKline(): UseFetchResult<MexcKlineData> {
+  return useFetch<MexcKlineData>("/api/mexc/kline");
 }
